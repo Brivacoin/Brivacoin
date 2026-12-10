@@ -1,0 +1,111 @@
+name: Brivacoin Vault
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: .go-version
+      - name: Exercise file modes and wallet controls in Chromium
+        run: |
+          python3 -m venv "$RUNNER_TEMP/uitest"
+          "$RUNNER_TEMP/uitest/bin/pip" install --quiet playwright==1.55.0
+          CHROMIUM_PATH="$(command -v google-chrome)" "$RUNNER_TEMP/uitest/bin/python" scripts/test_ui.py
+      - name: Unit and integration checks on temporary networks
+        run: |
+          sha256sum -c --quiet SOURCE-SHA256SUMS.txt
+          go mod verify
+          go vet ./...
+          go test -count=1 ./...
+
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: windows-2025, platform: windows/amd64, label: windows-x64}
+          - {runner: macos-15, platform: darwin/arm64, label: mac-arm64}
+          - {runner: ubuntu-24.04, platform: linux/amd64, label: linux-x64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    env:
+      TARGET_PLATFORM: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version-file: .go-version
+      - name: Install Linux desktop and display libraries
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev xvfb xauth x11-utils
+      - name: Install Windows resource compiler
+        if: runner.os == 'Windows'
+        run: go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.1
+      - name: Build and verify Vault
+        shell: bash
+        run: |
+          set -euo pipefail
+          go mod verify
+          go run ./cmd/torbundle -platform "$TARGET_PLATFORM"
+          python3 scripts/build_vault.py --platform "$TARGET_PLATFORM"
+          unzip -q build/bin/*-Vault-*.zip -d build/vault-smoke
+      - name: Check wallet startup on Windows
+        if: runner.os == 'Windows'
+        uses: ./.github/actions/windows-smoke
+        with:
+          binary: build/vault-smoke/Brivacoin.exe
+      - name: Verify signatures and open the Apple Silicon desktop window
+        if: runner.os == 'macOS'
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          pkg="$PWD/build/vault-smoke/Brivacoin.app"
+          codesign --verify --deep --strict "$pkg"
+          "$pkg/Contents/Resources/tor-bundle/tor/tor" --version
+          swiftc scripts/test_macos_window.swift -o "$RUNNER_TEMP/check-window"
+          export IBR_DATA_DIR="$RUNNER_TEMP/vault-data"
+          "$pkg/Contents/MacOS/Brivacoin" &
+          app=$!
+          trap 'kill "$app" 2>/dev/null || true' EXIT
+          "$RUNNER_TEMP/check-window" "$app"
+      - name: Open the Linux wallet under a temporary virtual display
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
+          (cd build/vault-smoke && sha256sum --quiet -c SHA256SUMS.txt)
+          export IBR_DATA_DIR="$RUNNER_TEMP/vault-data"
+          export WEBKIT_DISABLE_DMABUF_RENDERER=1
+          xvfb-run -a bash -eu -c '
+            ./build/vault-smoke/Brivacoin &
+            app=$!
+            trap "kill $app 2>/dev/null || true" EXIT
+            for i in {1..45}; do
+              kill -0 "$app"
+              if xwininfo -root -tree | grep -q "Brivacoin Vault"; then exit 0; fi
+              sleep 1
+            done
+            exit 1
+          '
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: Brivacoin-1.0.0-Vault-${{ matrix.label }}
+          path: |
+            build/bin/*-Vault-*.zip
+            build/bin/*-Vault-*.zip.sha256
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 14

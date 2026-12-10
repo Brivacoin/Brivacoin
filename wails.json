@@ -1,0 +1,21 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "Brivacoin",
+  "outputfilename": "Brivacoin",
+  "frontend:dir": "frontend",
+  "frontend:install": "",
+  "frontend:build": "",
+  "frontend:dev:watcher": "",
+  "assetdir": "frontend",
+  "wailsjsdir": "frontend",
+  "author": {
+    "name": "Ibram"
+  },
+  "info": {
+    "companyName": "Brivacoin Project",
+    "productName": "Brivacoin",
+    "productVersion": "1.0.0",
+    "copyright": "Copyright (c) 2026 Ibram and Brivacoin contributors",
+    "comments": "Encrypted distributed storage. Network identity is supplied by the signed community profile."
+  }
+}

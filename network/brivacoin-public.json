@@ -1,0 +1,42 @@
+{
+  "genesis_id": "3e09d20123b2b425534385cca98081a4646d00854b37a0e0183678290e8c4e17",
+  "ledger": {
+    "economy_version": 3,
+    "chain_id": "ibr-lab-public-v2-community-pair-v1-s0-3b3d04ed0a39cf1c3fe84ce2",
+    "genesis_time": 1798761600,
+    "committee_addresses": [
+      "ibr1aiwbqejmwh655aj4bqsvqv7afbqv7dplpdighk7w",
+      "ibr1aki3buufdsatbdgyelgn2piv2mrq5wot7tnth73p"
+    ]
+  },
+  "operators": [
+    {
+      "validator_key": "s1BATdLNc0cvpa61lLCN6jHlfcTQyJvzoEZq5GtSLpA=",
+      "proof": "nYqfMsfUNROu6B6ZXgk37mOO7rdxulePmXQ7bbcvcm7450gj15qXIeW597XtEkdePivbhsUepkKO1ZCAo9seCA=="
+    },
+    {
+      "validator_key": "UxYiP0dsd2++dqEIqXHwvjQ6JVJgi9bznjQNqT8T/H8=",
+      "proof": "UNHbccdjFefYqMNR8vr1q9eAPvZiV7SOVhAkfHApnF1S8Fuw/1wC/Ca3RzijKDkRpkYgG27xItTRzN+LsuEgAw=="
+    }
+  ],
+  "contacts": [
+    {
+      "genesis_id": "3e09d20123b2b425534385cca98081a4646d00854b37a0e0183678290e8c4e17",
+      "address": "ibr1aiwbqejmwh655aj4bqsvqv7afbqv7dplpdighk7w",
+      "seed": {
+        "peer_id": "12D3KooWHpzLfX4ttPi2dnegdC9xPuaFBPHNreeb1BhM13kVEw1d",
+        "hostname": "q6hatr4jahmurhh4ogrh6nxtlqxqkk72eosxmr5rusgmcvef6pmyn7qd.onion"
+      },
+      "signature": "h2aWuKC8cVOw0KXyOoZyrQUsMXNC98f1UliVndGro+872LpBa6FrJzVLI2WObTNfki1uT0i9mGNRNcZ1Tf/QDA=="
+    },
+    {
+      "genesis_id": "3e09d20123b2b425534385cca98081a4646d00854b37a0e0183678290e8c4e17",
+      "address": "ibr1aki3buufdsatbdgyelgn2piv2mrq5wot7tnth73p",
+      "seed": {
+        "peer_id": "12D3KooWJk3WpVpAidSKutm5RyK3GGfV3H3ASXGnu33hTiKeaTXm",
+        "hostname": "4xcleqixvqanxkyugmtdow7vdbwbu3id67wi53rxle2o6stbenwwlvad.onion"
+      },
+      "signature": "Tz7vtldAwtBbmW1H/ph81SVQrT3Xq+coUCm2TEJF7S6NvsFg9LYWBALomcgoliD3PjfLVh4SqKv/O4M/6cuOBw=="
+    }
+  ]
+}

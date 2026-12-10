@@ -1,0 +1,4 @@
+9ae495c36dd9f3dae72a3c9ce8f503e852be531ff8f198cf6589f36839574e88  Brivacoin-1.0.0-Vault-Linux-x64.zip
+9fc4964d87c77fe4058e52d3bca1defb4bb72b79d96629361056e5e3c3fe8a0a  Brivacoin-1.0.0-Vault-Mac-Apple-Silicon.zip
+17edf156c565dc0f700a05acc2243d73c74519d954e6150bb01442df086b673d  Brivacoin-1.0.0-Vault-Windows-x64.zip
+d86a4d8e24246473717ef08b00f7bb0908fb2537fdb09ae73575ba9ca4978250  brivacoin-public.json

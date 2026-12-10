@@ -1,0 +1,73 @@
+Brivacoin Vault 1.0.0
+Created by Ibram
+
+Before you open Vault
+
+Choose a package that matches your computer. The ZIP contains the app,
+the signed network profile and a Tor runtime. The source archive is for
+building the app. It cannot be installed directly.
+
+Compare the SHA-256 result with the checksum provided for your download.
+Run the matching command in the download folder. Use the name of your
+actual ZIP if your browser has renamed it.
+
+Windows PowerShell
+  Get-FileHash .\Brivacoin-1.0.0-Vault-Windows-x64.zip -Algorithm SHA256
+
+macOS Terminal
+  shasum -a 256 Brivacoin-1.0.0-Vault-Mac-Apple-Silicon.zip
+
+Linux Terminal
+  sha256sum Brivacoin-1.0.0-Vault-Linux-x64.zip
+
+A checksum can detect a damaged download. If an attacker replaces both
+the ZIP and its checksum, they can still match. Verify the origin of the
+download. Windows builds have no publisher signature. Mac builds are
+signed locally and have no Apple notarization.
+
+Your first session
+
+1. Extract everything into a new folder. Keep brivacoin-public.json
+   beside the application, outside the .app bundle on a Mac.
+2. Open Vault. The only accepted network has this Genesis fingerprint.
+
+   3e09d20123b2b425534385cca98081a4646d00854b37a0e0183678290e8c4e17
+
+   Stop if the value differs. Keep any existing wallet and backups.
+3. Write the 12 recovery words down in order. Keep them offline. Use a
+   unique password of at least 12 characters. Never send the words or
+   your password to anyone.
+4. Choose how much disk space to reserve. The minimum is 10 GB. Leave
+   extra space for the operating system, the ledger and your own files.
+   Read the participation terms before enabling automatic signing.
+5. Select Start my node. Vault can use bandwidth and host encrypted
+   pieces right away. Network settings shows connection progress.
+
+Your first file
+
+The network is scheduled to start on 1 January 2027 at 00:00 UTC.
+A wallet starts at zero. The 1 IBR activation request is automatic and
+requires confirmation and remaining grant budget. Early confirmations
+require two signatures. A connection alone does not guarantee a reward.
+
+When your balance covers the quote, choose a small, non-sensitive file.
+Check the term and price before accepting. Download the file and compare
+it with the original. Select Back up file catalog after uploads. Save the
+encrypted catalog separately from the computer running Vault. Keep the
+original files too. Recovery words by themselves cannot recreate a file list.
+
+If you need to recover
+
+Use Restore wallet on a trusted computer. Use Restore file catalog with the
+latest encrypted catalog backup. Never run two copies of a signing wallet.
+Do not resume signing from an older copy of the voting history.
+
+If Vault is waiting
+
+Check your internet connection, the computer clock, available disk space
+and Network settings. Tor or a relay may be temporarily unavailable. An
+upload depends on reachable hosts and a transfer needs confirmation. Do
+not repeat a payment just because confirmation is slow.
+
+The software has not had an independent security audit. Availability,
+anonymity, rewards and market value are not guaranteed.

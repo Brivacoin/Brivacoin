@@ -1,0 +1,30 @@
+name: Smoke-test a packaged Windows wallet
+description: Open the real desktop executable with a fresh app state and verify its selected onboarding mode
+inputs:
+  binary:
+    description: Path to the packaged Brivacoin executable
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Launch packaged wallet and inspect Windows UI
+      shell: pwsh
+      env:
+        BRIVA_SMOKE_BINARY: ${{ inputs.binary }}
+      run: |
+        $client = 'Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+        $locations = @("HKLM:\SOFTWARE\WOW6432Node\$client", "HKCU:\Software\$client")
+        $installed = $locations | ForEach-Object { (Get-ItemProperty -LiteralPath $_ -ErrorAction SilentlyContinue).pv } | Where-Object { $_ -and $_ -ne '0.0.0.0' }
+        if (-not $installed) {
+          $installer = Join-Path $env:RUNNER_TEMP 'MicrosoftEdgeWebview2Setup.exe'
+          Invoke-WebRequest 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $installer
+          $signature = Get-AuthenticodeSignature $installer
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation(,|$)') { throw 'WebView2 installer signature failed validation' }
+          $installation = Start-Process $installer -ArgumentList '/silent','/install' -Wait -PassThru
+          if ($installation.ExitCode -ne 0) { throw "WebView2 runtime setup failed with exit code $($installation.ExitCode)" }
+        }
+        python -m pip install playwright==1.55.0 psutil==7.0.0 pywinauto==0.6.9
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $smokeArgs = @('scripts/test_native_windows.py', $env:BRIVA_SMOKE_BINARY)
+        python @smokeArgs
+        exit $LASTEXITCODE
