@@ -8,15 +8,15 @@ Vault encrypts a file on your computer and distributes the encrypted pieces acro
 
 ## Download Brivacoin Vault 1.0.0
 
-Open [GitHub Releases](https://github.com/Brivacoin/Brivacoin/releases) for desktop packages. Each application ZIP includes the app, the signed network profile and an English guide. The **Code → Download ZIP** button gives you the source code for building Vault yourself.
+Choose the ZIP for your computer. Each package includes the app, the signed network profile and an English guide. The **Code → Download ZIP** button gives you the source code for building Vault yourself.
 
-| Platform | Processor | Requirements |
+| Download | Processor | Requirements |
 | --- | --- | --- |
-| Windows | Intel or AMD x64 | WebView2 |
-| macOS | Apple silicon (M series) | macOS 13 or later |
-| Linux | Intel or AMD x64 | GTK 3 and WebKitGTK 4.1 |
+| **[Windows ZIP](https://github.com/Brivacoin/Brivacoin/releases/download/v1.0.0/Brivacoin-1.0.0-Vault-Windows-x64.zip)** | Intel or AMD x64 | WebView2 |
+| **[macOS ZIP](https://github.com/Brivacoin/Brivacoin/releases/download/v1.0.0/Brivacoin-1.0.0-Vault-Mac-Apple-Silicon.zip)** | Apple silicon (M series) | macOS 13 or later |
+| **[Linux ZIP](https://github.com/Brivacoin/Brivacoin/releases/download/v1.0.0/Brivacoin-1.0.0-Vault-Linux-x64.zip)** | Intel or AMD x64 | GTK 3 and WebKitGTK 4.1 |
 
-[SHA-256 checksums](network/SHA256SUMS.txt) · [Signed network profile](network/brivacoin-public.json)
+[Release notes and all downloads](https://github.com/Brivacoin/Brivacoin/releases/tag/v1.0.0) · [SHA-256 checksums](https://github.com/Brivacoin/Brivacoin/releases/download/v1.0.0/SHA256SUMS.txt) · [Signed network profile](https://github.com/Brivacoin/Brivacoin/releases/download/v1.0.0/brivacoin-public.json)
 
 **Network start is scheduled for 1 January 2027 at 00:00 UTC.** You can set up your wallet in advance. A new wallet starts at zero. The network must confirm the first block before any rewards can be credited. Installing early does not guarantee a reward.
 
@@ -28,7 +28,7 @@ Open [GitHub Releases](https://github.com/Brivacoin/Brivacoin/releases) for desk
 
 [User guide](USER-GUIDE.txt) · [Build from source](BUILD.md) · [Security and recovery](SECURITY.md)
 
-1. **Verify the download.** Follow the [checksum instructions](USER-GUIDE.txt) for your platform and compare the result with [SHA256SUMS.txt](network/SHA256SUMS.txt). Extract the whole ZIP to a new folder. Keep the files together.
+1. **Verify the download.** Follow the [checksum instructions](USER-GUIDE.txt) for your platform and compare the result with [SHA256SUMS.txt](https://github.com/Brivacoin/Brivacoin/releases/download/v1.0.0/SHA256SUMS.txt). Extract the whole ZIP to a new folder. Keep the files together.
 2. **Open Brivacoin.** The signed file named `brivacoin-public.json` belongs beside the executable or next to the Mac app. Check the network fingerprint below.
 3. **Create or restore a wallet.** Choose a unique password. Write the 12 recovery words down in order and keep them offline. Never share them.
 4. **Reserve at least 10 GB.** Review the participation rules and choose **Start my node**. This can use disk space and bandwidth immediately. Open **Network settings** to check the connection.

@@ -1,0 +1,100 @@
+name: Brivacoin Vault 1.0.0 downloads
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-vault.yml']
+permissions:
+  contents: read
+concurrency: release-vault-1-0-0
+jobs:
+  release:
+    if: github.event.repository.id == 1491615487 && github.event.repository.private && github.actor == 'Brivacoin' && github.event.before == '83a53c9b1e3d214614bb07f6f85aecfb6b80b53e'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify user packages and signed network profile
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sha256sum --quiet -c SOURCE-SHA256SUMS.txt
+          mkdir "$RUNNER_TEMP/vault"
+          cp network/brivacoin-public.json network/SHA256SUMS.txt "$RUNNER_TEMP/vault/"
+          python3 - <<'PY'
+          import base64, hashlib, json, os, pathlib, subprocess, zipfile
+          dst = pathlib.Path(os.environ['RUNNER_TEMP']) / "vault"
+          profile = (dst / "brivacoin-public.json").read_bytes()
+          marker = ("BRIVACOIN_GENESIS_V1[" + json.loads(profile)["genesis_id"] + "]").encode()
+          objects = {
+              "Brivacoin-1.0.0-Vault-Linux-x64.zip": [
+                  "ff19bbbd822b5a5eced9b6360117e3b6590a4648",
+                  "7fd56da9b81238a692e2cedd4e641a4ca116a24f",
+                  "aa2f33e0af7df6d68f279047aa29fe3e45e259b6",
+                  "9398904a4d802ae2f49158d889d47e6fe7c9c4d5",
+                  "b84c4f3b835fe800c62ec00bba19fc656bbfb1e3",
+                  "dc19792a766ea50846312d4890125ed8f5e58eda",
+                  "f8dcdb16f59c19cededf628686738d97a03f109d",
+                  "3542339ab235ac7948a9b7bc994693db84367711",
+                  "0ec6cb4bd4494a21caf5aabc265a59999dbb9208",
+                  "1a0e382c7f489363ece706a2c82c9399bb08814b",
+                  "c2bf13e846649d1ea798f23aa5a31284d6f212ed"
+              ],
+              "Brivacoin-1.0.0-Vault-Mac-Apple-Silicon.zip": [
+                  "4861cdcaa57c7b798a3e226bbcdcd82fd936043c",
+                  "1f2edad970963441b43fbbaf16b81615aa31d72c",
+                  "145973e2b54f279795805458fb4019f7d4297253",
+                  "3c8130957c73021f9407d166e5632f4829405b69",
+                  "b0340b72b8c701107dc2bd48870cdb5cf30ef125",
+                  "9ba95bee77bc0834cc810579b1ee2ce89ce5ce1f",
+                  "9374a022773382610e1db00e84443174279bb9b1"
+              ],
+              "Brivacoin-1.0.0-Vault-Windows-x64.zip": [
+                  "f32bb911e0ae8279e99a52049ba3f22489284ff0",
+                  "3d782a58d5222158b545899239b3cbbee74d31fc",
+                  "57a7dc0c8ac91b8a807221764e03b330e02fdd9e",
+                  "790e379142defe3a8bc203c7815565ffd56fb74d",
+                  "3d263e3907a07fb7550b8ce2e58eddf972003a90",
+                  "17467a2c1b26d4bc49bc310d071def3fb8c7564b",
+                  "814a4b1c2b66723053d23329ed693bff3f3e5de6",
+                  "576b8d9aa3a7967b13903b73e8f0d9d318ff2ead",
+                  "7ce1e7e3b64f5534e0fcb777cc8c2289c1e87084"
+              ]
+          }
+          for name, ids in objects.items():
+              with (dst / name).open("wb") as out:
+                  for oid in ids:
+                      raw = subprocess.check_output(["gh", "api", "repos/Brivacoin/Brivacoin/git/blobs/" + oid])
+                      data = base64.b64decode(json.loads(raw)["content"])
+                      assert hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest() == oid
+                      out.write(data)
+              with zipfile.ZipFile(dst / name) as z:
+                  assert z.testzip() is None and len(set(z.namelist())) == len(z.namelist())
+                  assert z.read("README.txt") == pathlib.Path("USER-GUIDE.txt").read_bytes()
+                  assert z.read("brivacoin-public.json") == profile
+                  exe, = [n for n in z.namelist() if n in ("Brivacoin", "Brivacoin.exe", "Brivacoin.app/Contents/MacOS/Brivacoin")]
+                  assert z.read(exe).count(marker) == 1
+                  expected = dict((n, s) for s, n in (l.split("  ", 1) for l in z.read("SHA256SUMS.txt").decode().splitlines()))
+                  assert set(z.namelist()) == set(expected) | {"SHA256SUMS.txt"}
+                  for path, digest in expected.items():
+                      assert hashlib.sha256(z.read(path)).hexdigest() == digest
+          PY
+          cd "$RUNNER_TEMP/vault"
+          sha256sum -c SHA256SUMS.txt
+      - name: Publish the five verified assets in the private repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/Brivacoin/Brivacoin --jq .private)" = true
+          test "$(gh api repos/Brivacoin/Brivacoin/commits/main --jq .sha)" = "$GITHUB_SHA"
+          dest="$RUNNER_TEMP/vault"
+          gh release create v1.0.0 --repo Brivacoin/Brivacoin --target "$GITHUB_SHA" --title 'Brivacoin Vault 1.0.0' --notes-file RELEASE.md "$dest"/*.zip "$dest"/SHA256SUMS.txt "$dest"/brivacoin-public.json
+          gh release download v1.0.0 --repo Brivacoin/Brivacoin --dir "$RUNNER_TEMP/check"
+          cd "$RUNNER_TEMP/check"
+          cmp SHA256SUMS.txt "$dest/SHA256SUMS.txt"
+          sha256sum -c SHA256SUMS.txt
